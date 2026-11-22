@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:">
+  <title>QuestPet</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="root" data-mode="collapsed" data-anchor="left">
+    <section id="board" class="board" aria-label="Quest board">
+      <header class="board-header">
+        <div class="stats">
+          <div class="level">LV <span id="level">1</span></div>
+          <div class="xpbar" aria-label="Experience"><div id="xpfill" class="xpfill"></div></div>
+          <div class="row">
+            <span id="xptext" class="muted">0/100 XP</span>
+            <span class="streak">STREAK <span id="streak">0</span></span>
+          </div>
+        </div>
+        <button id="btn-settings" class="btn small" title="Settings">SET</button>
+      </header>
+
+      <main id="view-quests" class="view">
+        <form id="add-form" class="add-form" autocomplete="off">
+          <input id="add-title" class="input" maxlength="120" placeholder="NEW QUEST..."
+                 aria-label="Quest title" spellcheck="false">
+          <div class="add-row">
+            <div class="sizes" role="radiogroup" aria-label="Quest size">
+              <button type="button" class="size-btn" role="radio" data-size="small">SMALL<small>10XP</small></button>
+              <button type="button" class="size-btn" role="radio" data-size="medium">MEDIUM<small>25XP</small></button>
+              <button type="button" class="size-btn" role="radio" data-size="boss">BOSS<small>60XP</small></button>
+            </div>
+            <button type="submit" class="btn add-btn" title="Add quest (Enter)">ADD</button>
+          </div>
+          <p id="add-error" class="error" role="alert" hidden></p>
+        </form>
+
+        <ul id="quest-list" class="quest-list" aria-label="Quests"></ul>
+
+        <div id="empty" class="empty">
+          <p>NO QUESTS YET</p>
+          <p class="muted">Type one above and press Enter.</p>
+        </div>
+      </main>
+
+      <main id="view-settings" class="view" hidden>
+        <h2>SETTINGS</h2>
+
+        <section class="settings-group" aria-labelledby="obs-heading">
+          <h3 id="obs-heading">OBSIDIAN</h3>
+          <label class="field-label">VAULT FOLDER</label>
+          <p id="obs-vault" class="path-box">Not chosen yet</p>
+          <button id="obs-choose" type="button" class="btn small">CHOOSE...</button>
+          <p id="obs-warning" class="warn" hidden></p>
+
+          <label class="field-label" for="obs-subfolder">SUBFOLDER</label>
+          <input id="obs-subfolder" class="input" maxlength="60" spellcheck="false" placeholder="QuestPet">
+
+          <div class="status-row">
+            <p id="obs-status" class="obs-status" role="status"></p>
+            <button id="obs-export" type="button" class="btn small">EXPORT NOW</button>
+          </div>
+        </section>
+
+        <section class="settings-group" aria-labelledby="rem-heading">
+          <h3 id="rem-heading">REMINDERS</h3>
+          <div class="field-row">
+            <label class="field-label" for="set-interval">REMIND EVERY</label>
+            <span><input id="set-interval" class="input num" type="number" min="1" max="1440" step="1"> MIN</span>
+          </div>
+          <label class="check"><input id="set-repeat" type="checkbox"> REPEAT UNTIL DONE</label>
+        </section>
+
+        <section class="settings-group" aria-labelledby="snd-heading">
+          <h3 id="snd-heading">SOUND</h3>
+          <label class="check"><input id="set-sound" type="checkbox"> SOUND ON</label>
+          <div class="field-row">
+            <label class="field-label" for="set-volume">VOLUME</label>
+            <input id="set-volume" class="range" type="range" min="0" max="100" step="5">
+            <button id="set-test-sound" type="button" class="btn small">TEST</button>
+          </div>
+        </section>
+
+        <section class="settings-group" aria-labelledby="start-heading">
+          <h3 id="start-heading">STARTUP</h3>
+          <label class="check"><input id="set-startup" type="checkbox"> LAUNCH WITH WINDOWS</label>
+        </section>
+
+        <section class="settings-group" aria-labelledby="pet-heading">
+          <h3 id="pet-heading">PET</h3>
+          <div class="field-row">
+            <label class="field-label" for="set-sprite">SPRITE</label>
+            <select id="set-sprite" class="input select"></select>
+          </div>
+          <button id="set-sprite-folder" type="button" class="btn small">OPEN SPRITE FOLDER</button>
+          <p class="muted tiny">Drop a PNG strip of square frames (idle, blink, happy, excited, sleepy) in the folder.</p>
+          <p class="field-label">WARDROBE <span id="loot-count" class="muted"></span></p>
+          <div id="wardrobe" class="wardrobe"></div>
+        </section>
+
+        <section class="settings-group" aria-labelledby="reset-heading">
+          <h3 id="reset-heading">PROGRESS</h3>
+          <button id="set-reset" type="button" class="btn small danger">RESET PROGRESS...</button>
+          <p id="set-status" class="muted tiny" role="status"></p>
+        </section>
+
+        <button id="btn-back" class="btn">BACK</button>
+      </main>
+
+      <footer class="board-footer muted">
+        <span id="footer-hint">ESC TO CLOSE</span>
+        <button id="footer-obsidian" type="button" class="footer-alert" hidden></button>
+      </footer>
+    </section>
+
+    <div id="sprite" class="sprite" title="QuestPet">
+      <canvas id="pet" width="24" height="24"></canvas>
+      <span id="focus-badge" class="focus-badge" hidden></span>
+    </div>
+
+    <div id="bubble" class="bubble" role="status" hidden>
+      <span id="bubble-text"></span>
+      <span class="bubble-hint">CLICK TO OPEN</span>
+    </div>
+
+    <canvas id="fx" class="fx-canvas" aria-hidden="true"></canvas>
+    <div id="fx-layer" class="fx-layer" aria-live="polite"></div>
+  </div>
+
+  <script src="../shared/petArt.js"></script>
+  <script src="../shared/quests.js"></script>
+  <script src="../shared/xp.js"></script>
+  <script src="../shared/loot.js"></script>
+  <script src="sprite.js"></script>
+  <script src="sound.js"></script>
+  <script src="fx.js"></script>
+  <script src="celebrate.js"></script>
+  <script src="board.js"></script>
+  <script src="obsidian.js"></script>
+  <script src="settings.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

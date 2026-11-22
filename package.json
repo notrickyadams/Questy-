@@ -1,0 +1,54 @@
+{
+  "name": "questpet",
+  "productName": "QuestPet",
+  "version": "1.0.0",
+  "description": "A pixel-art, gamified to-do widget that floats on your screen and logs finished quests to Obsidian.",
+  "main": "src/main/main.js",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "smoke": "electron . --smoke",
+    "test": "node --test test/*.test.js",
+    "icons": "node scripts/make-icons.js",
+    "dist": "npm run icons && electron-builder --win"
+  },
+  "build": {
+    "appId": "com.questpet.app",
+    "productName": "QuestPet",
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icons/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "QuestPet",
+      "installerIcon": "assets/icons/icon.ico",
+      "uninstallerIcon": "assets/icons/icon.ico"
+    },
+    "directories": {
+      "output": "dist"
+    },
+    "protocols": [
+      {
+        "name": "QuestPet",
+        "schemes": [
+          "questpet"
+        ]
+      }
+    ]
+  },
+  "devDependencies": {
+    "electron": "^45.4.1",
+    "electron-builder": "^26.18.0"
+  }
+}
