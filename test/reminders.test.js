@@ -24,8 +24,14 @@ function setup({ seed, settings } = {}) {
   let n = 0;
   const service = createQuestService(store, { now: () => clock.t, newId: () => `q${++n}`, lootRng: () => 0.99 });
   const fired = [];
-  const engine = createReminderEngine({ service, now: () => clock.t, fire: (q) => fired.push(q.id) });
-  return { file, store, service, engine, fired, clock, advance: (ms) => { clock.t += ms; } };
+  const sounds = [];
+  const engine = createReminderEngine({
+    service,
+    now: () => clock.t,
+    soundEveryMs: () => store.get().settings.reminderIntervalMin * MINUTE,
+    fire: (q, { sound }) => { fired.push(q.id); if (sound) sounds.push(q.id); },
+  });
+  return { sounds, file, store, service, engine, fired, clock, advance: (ms) => { clock.t += ms; } };
 }
 
 test('adding a quest schedules a reminder one interval later', () => {
@@ -171,6 +177,27 @@ test('the 30-second check runs on its own', (t) => {
   t.mock.timers.tick(30000);
   engine.stop();
   assert.deepEqual(fired, ['q1']);
+});
+
+test('one alarm sound covers every waiting quest, then sounds again next interval', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { service, engine, fired, sounds, advance } = setup();
+  service.add({ title: 'A', size: 'small' });
+  service.add({ title: 'B', size: 'small' });
+  advance(20 * MINUTE);
+  service.add({ title: 'C', size: 'small' }); // due 20 minutes after A and B
+  advance(40 * MINUTE);
+  engine.tick();
+  t.mock.timers.tick(20000);
+  advance(20 * MINUTE);
+  engine.tick();
+  t.mock.timers.tick(20000);
+  assert.deepEqual(fired, ['q1', 'q2', 'q3']); // all still shown
+  assert.deepEqual(sounds, ['q1']);            // one noise
+  advance(40 * MINUTE);
+  engine.tick();
+  t.mock.timers.tick(20000);
+  assert.deepEqual(sounds, ['q1', 'q1']);
 });
 
 mock.reset();

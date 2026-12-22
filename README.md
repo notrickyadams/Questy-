@@ -104,6 +104,7 @@ Notes:
 
 - Reminders survive restarts and sleep.
 - Overdue reminders at startup show one after another, not all at once.
+- The alarm sound plays at most once per interval, however many quests are waiting. The other reminders show silently.
 - A quest in a focus session waits until the session ends.
 
 ### Obsidian

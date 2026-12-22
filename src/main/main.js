@@ -12,6 +12,7 @@ const { createNotifier } = require('./notifications');
 const { PROTOCOL, findActionUrl, parseAction } = require('./protocol');
 const { createExporter } = require('./obsidian');
 const { createSpriteLibrary } = require('./sprites');
+const { clampInterval, MINUTE } = require('../shared/schedule');
 
 // Lets tests and smoke runs use a throwaway data folder. Must run before the
 // single-instance lock, which is keyed on the userData folder.
@@ -74,9 +75,11 @@ if (!app.requestSingleInstanceLock()) {
 
     const reminders = createReminderEngine({
       service: quests,
-      fire(quest) {
+      // One alarm sound per reminder interval, not one per quest.
+      soundEveryMs: () => clampInterval(store.get().settings.reminderIntervalMin) * MINUTE,
+      fire(quest, { sound }) {
         ctl.show();
-        send('pet:reminder', { id: quest.id, title: quest.title });
+        send('pet:reminder', { id: quest.id, title: quest.title, sound });
         notifier.showReminder(quest);
       },
     });

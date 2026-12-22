@@ -195,6 +195,7 @@ async function run({
     await js('window.QuestBoard.load()');
     const bubbleText = () => js("document.getElementById('bubble').hidden ? '' : document.getElementById('bubble-text').textContent");
 
+    await js("window.__alarms = 0; { const play = window.Sfx.play.bind(window.Sfx); window.Sfx.play = (n) => { if (n === 'reminder') window.__alarms++; return play(n); }; } 0");
     reminders.start();
     await wait(700);
     check('overdue reminder pops the pet out with a speech bubble', size() === '300x96'
@@ -208,6 +209,7 @@ async function run({
     check('second overdue reminder waits its turn', (await bubbleText()).includes('Overdue one'));
     await wait(4200);
     check('second overdue reminder fires ~4 s later', (await bubbleText()).includes('Overdue two'));
+    check('two reminders make only one alarm noise', (await js('window.__alarms')) === 1, await js('window.__alarms'));
     check('Windows notification was shown', toastEvents.some((e) => e.type === 'show' && e.questId === r1.id), toastEvents);
 
     // Notification buttons: the same handler Windows reaches through the questpet:// link.

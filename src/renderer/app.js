@@ -216,7 +216,7 @@
   });
 
   api.on('pet:reminder', (r) => {
-    window.Sfx.play('reminder');
+    if (r.sound) window.Sfx.play('reminder');
     window.pet.play('excited');
     enqueue(() => doReminder(r));
   });
